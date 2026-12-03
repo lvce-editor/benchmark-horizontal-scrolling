@@ -73,10 +73,15 @@ const startServer = async () => {
       return
     }
     const filePath = requestedPath === staticRoot ? join(staticRoot, 'index.html') : requestedPath
-    void readFile(filePath).then(
-      (content) => response.writeHead(200, { 'content-type': getMimeType(filePath) }).end(content),
-      () => response.writeHead(404).end('Not found'),
-    )
+    void readFile(filePath)
+      .catch(() => undefined)
+      .then((content) => {
+        if (content === undefined) {
+          response.writeHead(404).end('Not found')
+          return
+        }
+        response.writeHead(200, { 'content-type': getMimeType(filePath) }).end(content)
+      })
   })
   await new Promise<void>((resolvePromise) => server.listen(0, '127.0.0.1', resolvePromise))
   const address = server.address()
@@ -140,7 +145,7 @@ const captureScroll = async (
       }, position, { timeout: 5000 })
     }
   } catch (error) {
-    const snapshot = await page.locator('body').innerHTML()
+    const snapshot = await page.locator('body').evaluate((body) => body.getHTML())
     const diagnosticPath = join(root, 'results', 'diagnostics', `${lineLength}-${position}-${Date.now()}.html`)
     await mkdir(dirname(diagnosticPath), { recursive: true })
     await writeFile(diagnosticPath, snapshot)

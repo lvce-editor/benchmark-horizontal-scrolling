@@ -73,11 +73,11 @@ const main = async (): Promise<void> => {
   const data = JSON.parse(await readFile(join(root, 'results', 'horizontal-scrolling.json'), 'utf8')) as Data
   const lengths = [...new Set(data.results.map((item) => item.lineLength))].toSorted((a, b) => a - b)
   const positions = ['start', 'middle', 'end'] as const
-  const trialRows = lengths.flatMap((length) => positions.flatMap((position) => {
+  const trialRows = lengths.flatMap((length) => positions.map((position) => {
     const trials = data.results.filter((item) => item.lineLength === length && item.position === position)
     const sample = trials[0]
-    if (!sample) return []
-    return [`<tr><th>${length.toLocaleString()}</th><td>${position}</td><td>${trials.length}</td><td>${format(mean(trials.map((item) => item.scrollTimeMs)))}</td><td>${format(mean(trials.map((item) => item.loadTimeMs)))}</td><td>${format(mean(trials.map((item) => item.trace.recalculateStyleCount)), 1)}</td><td>${format(mean(trials.map((item) => item.trace.recalculateStyleDurationMs)))}</td><td>${format(mean(trials.map((item) => item.trace.layoutCount)), 1)}</td><td>${format(mean(trials.map((item) => item.trace.layoutDurationMs)))}</td><td>${format(mean(trials.map((item) => item.trace.paintCount)), 1)}</td><td>${format(mean(trials.map((item) => item.trace.paintDurationMs)))}</td><td>${format(mean(trials.map((item) => item.trace.paintAreaPixels)), 0)}</td><td>${format(mean(trials.map((item) => item.domNodeCount)), 0)}</td><td>${format(mean(trials.map((item) => item.textNodeCount)), 0)}</td><td>${format(mean(trials.map((item) => item.renderedTextLength)), 0)}</td><td>${trials.filter((item) => item.findings.length).length}</td></tr>`]
+    if (!sample) return ''
+    return `<tr><th>${length.toLocaleString()}</th><td>${position}</td><td>${trials.length}</td><td>${format(mean(trials.map((item) => item.scrollTimeMs)))}</td><td>${format(mean(trials.map((item) => item.loadTimeMs)))}</td><td>${format(mean(trials.map((item) => item.trace.recalculateStyleCount)), 1)}</td><td>${format(mean(trials.map((item) => item.trace.recalculateStyleDurationMs)))}</td><td>${format(mean(trials.map((item) => item.trace.layoutCount)), 1)}</td><td>${format(mean(trials.map((item) => item.trace.layoutDurationMs)))}</td><td>${format(mean(trials.map((item) => item.trace.paintCount)), 1)}</td><td>${format(mean(trials.map((item) => item.trace.paintDurationMs)))}</td><td>${format(mean(trials.map((item) => item.trace.paintAreaPixels)), 0)}</td><td>${format(mean(trials.map((item) => item.domNodeCount)), 0)}</td><td>${format(mean(trials.map((item) => item.textNodeCount)), 0)}</td><td>${format(mean(trials.map((item) => item.renderedTextLength)), 0)}</td><td>${trials.filter((item) => item.findings.length).length}</td></tr>`
   })).join('')
   const functionSamples = new Map<string, { inclusiveTimeMs: number; samples: number; selfTimeMs: number; url: string }>()
   for (const result of data.results) {
